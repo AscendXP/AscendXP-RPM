@@ -5,7 +5,7 @@
 %endif
 
 Name:           artitux-kmod
-Version:        0.1.2
+Version:        0.1.3
 Release:        1%{?dist}
 Summary:        Per-process XCR0 and UMIP kernel module
 
