@@ -5,10 +5,11 @@ This project provides Fedora akmod packaging for the **AIC8800D80 USB Wi-Fi and 
 **Description:**
 Out-of-tree AIC8800D80 Linux driver packaging with Wi-Fi support, Bluetooth firmware loading, USB ZLP quirk support, and firmware integration. Includes two package variants to support different MCU revisions:
 
-- **Legacy MCU1:** Uses the upstream `legacy-mcu1` branch and matching firmware.
-- **Standard:** Uses the upstream `main` branch.
+- **Legacy MCU1 (`legacy-mcu1` branch):** Use if the driver log reports `chip_id=7, chip_mcu_id=1`.
+- **Standard (`main` branch):** Use if the driver log reports `chip_mcu_id=0`.
 
 Packages are built using Fedora's akmods framework, allowing kernel modules to be built for supported installed kernels without requiring DKMS.
+- For more information, see the [upstream AIC8800D80 repository](https://github.com/shenmintao/aic8800d80).
 ## Installation (Fedora / RHEL Standard)
 
 Enable the COPR repository and install the appropriate package:
