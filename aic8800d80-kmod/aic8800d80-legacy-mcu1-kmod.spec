@@ -5,7 +5,7 @@
 %global __akmods_install true
 %endif
 Name:           aic8800d80-legacy-mcu1-kmod
-Version:        1.0.0
+Version:        1.0.1
 Release:        1%{?dist}
 Summary:        AIC8800D80 USB Wi-Fi and Bluetooth kernel modules (legacy MCU1)
 License:        GPL-2.0-only
@@ -41,6 +41,10 @@ for AIC8800D80 wireless adapters.
 %setup -q -c -T
 unzip -q %{SOURCE0}
 
+# Enable the kernel request_firmware() API (until upstream fixes the sleep problem for legacy MCU1)
+sed -i 's/^export CONFIG_USE_FW_REQUEST = n/export CONFIG_USE_FW_REQUEST = y/' \
+    aic8800d80-legacy-mcu1/drivers/aic8800/Makefile
+    
 for kernel_version in %{?kernel_versions}; do
     kver="${kernel_version%%___*}"
 
@@ -99,7 +103,6 @@ install -Dpm0644 \
 
 # Install firmware
 install -d -m 0755 %{buildroot}/usr/lib/firmware
-
 cp -a aic8800d80-legacy-mcu1/fw/aic8800* \
     %{buildroot}/usr/lib/firmware/
 
@@ -109,7 +112,8 @@ cp -a aic8800d80-legacy-mcu1/fw/aic8800* \
 /usr/lib/firmware/aic8800*
 
 %changelog
-* Wed Dec 02 2026 AscendXP <maintainer@example.com> - 1.0.0-1
+* Wed Dec 06 2026 AscendXP <maintainer@example.com> - 1.0.1-1
 - Initial Fedora COPR akmod packaging
 - Add AIC8800 Wi-Fi, Bluetooth firmware loader, and ZLP quirk modules
 - Package upstream firmware, udev rules, and USB modeswitch configuration
+- Enable request_firmware() support for legacy MCU1
