@@ -5,7 +5,7 @@
 %global __akmods_install true
 %endif
 Name:           aic8800d80-kmod
-Version:        1.0.0
+Version:        1.0.1
 Release:        1%{?dist}
 Summary:        AIC8800D80 USB Wi-Fi and Bluetooth kernel modules
 License:        GPL-2.0-only
