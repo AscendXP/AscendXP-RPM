@@ -5,6 +5,8 @@ This project provides kernel module packaging for Artitux, specifically targeted
 **Description:**  
 Artitux kernel module (Developed by Lumice). Provides per-process XCR0 and UMIP SGDT/SIDT handling through a native kernel module and systemd service integration.
 
+  For more information, documentation, and upstream updates, visit the [Artitux repository](https://github.com/Lumice/artitux).
+
 ## Installation (Fedora / RHEL Standard)
 
 Enable the Copr repository, install the required packages, and run the upstream installer:
@@ -38,3 +40,8 @@ systemctl reboot
 ```bash
 sudo systemctl enable --now artitux.service
 ```
+## Credits
+
+- **[Lumice](https://github.com/Lumice)** — Original Artitux project and kernel module development.
+
+For more information, documentation, and upstream updates, visit the [Artitux repository](https://github.com/Lumice/artitux).
