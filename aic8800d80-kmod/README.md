@@ -9,7 +9,9 @@ Out-of-tree AIC8800D80 Linux driver packaging with Wi-Fi support, Bluetooth firm
 - **Standard (`main` branch):** Use if the driver log reports `chip_mcu_id=0`.
 
 Packages are built using Fedora's akmods framework, allowing kernel modules to be built for supported installed kernels without requiring DKMS.
-- For more information, see the [upstream AIC8800D80 repository](https://github.com/shenmintao/aic8800d80).
+
+For more information, see the [upstream AIC8800D80 repository](https://github.com/shenmintao/aic8800d80).
+
 ## Installation (Fedora / RHEL Standard)
 
 Enable the COPR repository and install the appropriate package:
