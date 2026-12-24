@@ -4,7 +4,7 @@
 %endif
 
 Name:           artitux
-Version:        0.0.5
+Version:        0.1.6
 Release:        1%{?dist}
 Summary:        Artitux launcher with kernel module support
 
