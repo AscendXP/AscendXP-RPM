@@ -4,7 +4,7 @@
 %endif
 
 Name:           aic8800d80-legacy-mcu1-kmod
-Version:        1.0.4
+Version:        1.0.5
 Release:        2%{?dist}
 Summary:        AIC8800D80 USB Wi-Fi and Bluetooth kernel modules (legacy MCU1)
 License:        GPL-2.0-only
