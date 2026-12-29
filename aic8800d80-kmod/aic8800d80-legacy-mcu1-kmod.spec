@@ -4,7 +4,7 @@
 %endif
 
 Name:           aic8800d80-legacy-mcu1-kmod
-Version:        1.0.5
+Version:        1.0.5.1
 Release:        2%{?dist}
 Summary:        AIC8800D80 USB Wi-Fi and Bluetooth kernel modules (legacy MCU1)
 License:        GPL-2.0-only
@@ -40,58 +40,6 @@ AIC8800D80 adapters.
 %prep
 %setup -q -c -T
 unzip -q %{SOURCE0}
-
-python3 - <<'PY'
-import re
-path = 'aic8800d80-legacy-mcu1/drivers/aic8800/aic8800_fdrv/rwnx_main.c'
-s = open(path).read()
-
-# Add sae_on param (default off) if missing
-if 'static bool sae_on' not in s:
-    ins = """
-
-static bool sae_on = false;
-module_param(sae_on, bool, 0644);
-MODULE_PARM_DESC(sae_on, "Enable SAE/WPA3 external auth advertisement (Default: 0)");
-"""
-    m = (re.search(r'(module_param_named\s*\(\s*amsdu_rx_max\s*,.*?;\s*)', s, re.S)
-         or re.search(r'(module_param\s*\(\s*aicwf_dbg_level\s*,\s*int\s*,\s*0[0-9]+\s*\)\s*;)', s, re.S)
-         or re.search(r'(#include\s+"rwnx_defs\.h"\s*)', s)
-         or re.search(r'(#include\s+[<"][^>"]+[>"]\s*)', s))
-    assert m, "anchor for sae_on insertion not found"
-    s = s[:m.end(1)] + ins + s[m.end(1):]
-
-# Do not register external_auth by default
-pat = r'\.external_auth\s*=\s*rwnx_cfg80211_external_auth\s*,'
-assert re.search(pat, s) or '.external_auth = NULL,' in s, "external_auth anchor not found"
-s = re.sub(pat, '.external_auth = NULL,', s, count=1)
-
-# Advertise SAE / wire external_auth only when sae_on=1
-old = """#if LINUX_VERSION_CODE >= KERNEL_VERSION(4, 17, 0) || defined(CONFIG_WPA3_FOR_OLD_KERNEL)
-    wiphy->features |= NL80211_FEATURE_SAE;
-#endif"""
-new = """#if LINUX_VERSION_CODE >= KERNEL_VERSION(4, 17, 0) || defined(CONFIG_WPA3_FOR_OLD_KERNEL)
-    if (sae_on) {
-        wiphy->features |= NL80211_FEATURE_SAE;
-        rwnx_cfg80211_ops.external_auth = rwnx_cfg80211_external_auth;
-    }
-#endif"""
-if old in s:
-    s = s.replace(old, new, 1)
-else:
-    m = re.search(r'(#if\s+LINUX_VERSION_CODE\s*>=\s*KERNEL_VERSION\(4,\s*17,\s*0\)\s*\|\|\s*defined\(CONFIG_WPA3_FOR_OLD_KERNEL\)\s*)'
-                  r'(wiphy->features\s*\|=\s*NL80211_FEATURE_SAE\s*;)\s*(#endif)', s, re.S)
-    assert m or 'if (sae_on) {' in s, "SAE feature anchor not found"
-    if m:
-        s = s[:m.start()] + m.group(1) + """if (sae_on) {
-        wiphy->features |= NL80211_FEATURE_SAE;
-        rwnx_cfg80211_ops.external_auth = rwnx_cfg80211_external_auth;
-    }
-""" + m.group(3) + s[m.end():]
-
-open(path, 'w').write(s)
-print('patched rwnx_main.c: sae_on default off')
-PY
 
 for kernel_version in %{?kernel_versions}; do
     kver="${kernel_version%%___*}"
