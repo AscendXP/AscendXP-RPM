@@ -68,6 +68,8 @@ die() {
     exit 1
 }
 
+[ "$(id -u)" != 0 ] || die "must be run as a regular user, not root (no sudo)"
+
 require_tools() {
     for tool in "$@"; do
         command -v "$tool" >/dev/null 2>&1 || die "missing required tool: $tool"
