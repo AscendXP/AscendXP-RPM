@@ -5,7 +5,7 @@
 
 Name:           aic8800d80-kmod
 Version:        1.0.6
-Release:        1%{?dist}
+Release:        20270101.git0653fa1%{?dist}
 Summary:        AIC8800D80 USB Wi-Fi and Bluetooth kernel modules
 License:        GPL-2.0-only
 URL:            https://github.com/shenmintao/aic8800d80
