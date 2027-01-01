@@ -26,7 +26,7 @@ jobs:
       - name: aic8800d80-legacy-mcu1-kmod
         shell: bash
         env:
-          COPR_WEBHOOK: ${{ secrets.COPR_WEBHOOK }}
+          COPR_WEBHOOK: ${{ secrets.COPR_WEBHOOK_AIC_LEGACY }}
         run: |
           set -euo pipefail
 
