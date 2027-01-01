@@ -1,0 +1,121 @@
+
+name: aic8800d80-legacy-mcu1-kmod
+
+on:
+  schedule:
+    - cron: "0 12 * * *"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: aic8800d80-legacy-mcu1-kmod
+  cancel-in-progress: false
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+        with:
+          ref: main
+
+      - name: aic8800d80-legacy-mcu1-kmod
+        shell: bash
+        env:
+          COPR_WEBHOOK: ${{ secrets.COPR_WEBHOOK }}
+        run: |
+          set -euo pipefail
+
+          # Repository paths
+          SPEC_FILE="aic8800d80-kmod/aic8800d80-legacy-mcu1-kmod.spec"
+          STATE_FILE="aic8800d80-kmod/.upstream-commit"
+
+          # Get latest upstream commit
+          UPSTREAM_COMMIT=$(git ls-remote \
+            https://github.com/shenmintao/aic8800d80.git \
+            refs/heads/legacy-mcu1 | awk '{print $1}')
+
+          if [ -z "$UPSTREAM_COMMIT" ]; then
+            echo "Could not retrieve upstream commit."
+            exit 1
+          fi
+
+          # Compare with previously processed commit
+          PREVIOUS_COMMIT=""
+
+          if [ -f "$STATE_FILE" ]; then
+            PREVIOUS_COMMIT=$(cat "$STATE_FILE")
+          fi
+
+          if [ "$UPSTREAM_COMMIT" = "$PREVIOUS_COMMIT" ]; then
+            echo "No upstream changes detected."
+            exit 0
+          fi
+
+          echo "New upstream commit: $UPSTREAM_COMMIT"
+
+          # Validate spec file
+          if [ ! -f "$SPEC_FILE" ]; then
+            echo "Spec file not found: $SPEC_FILE"
+            exit 1
+          fi
+
+          # Generate RPM Release
+          SHORT_COMMIT="${UPSTREAM_COMMIT:0:7}"
+          BUILD_DATE=$(date -u +%Y%m%d)
+          BUILD_RELEASE="${BUILD_DATE}.git${SHORT_COMMIT}"
+
+          echo "New RPM Release: $BUILD_RELEASE"
+
+          # Update RPM Release field
+          if [ "$(grep -cE '^Release:[[:space:]]*' "$SPEC_FILE")" -ne 1 ]; then
+            echo "Expected exactly one Release field."
+            exit 1
+          fi
+
+          sed -i -E \
+            "s/^Release:[[:space:]]*.*/Release:        ${BUILD_RELEASE}%{?dist}/" \
+            "$SPEC_FILE"
+
+          echo "Updated spec:"
+          grep '^Release:' "$SPEC_FILE"
+
+          # Configure Git identity
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+
+          # Commit updated spec before triggering COPR
+          git add "$SPEC_FILE"
+
+          if ! git diff --cached --quiet; then
+            git commit -m "Update AIC8800D80 to ${BUILD_RELEASE}"
+            git push origin HEAD:main
+          fi
+
+          # Trigger COPR
+          if [ -z "$COPR_WEBHOOK" ]; then
+            echo "COPR_WEBHOOK secret is missing."
+            exit 1
+          fi
+
+          curl --fail-with-body --silent --show-error \
+            --request POST "$COPR_WEBHOOK"
+
+          echo "COPR webhook triggered successfully."
+
+          # Save upstream commit after successful webhook
+          mkdir -p "$(dirname "$STATE_FILE")"
+          echo "$UPSTREAM_COMMIT" > "$STATE_FILE"
+
+          git add "$STATE_FILE"
+
+          if ! git diff --cached --quiet; then
+            git commit -m "Track AIC8800D80 upstream ${SHORT_COMMIT}"
+            git push origin HEAD:main
+          fi
+
+          echo "AIC8800D80 update completed successfully."
